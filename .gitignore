@@ -1,0 +1,33 @@
+# === SECURITY ===
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+credentials.json
+
+# === Dependencies ===
+node_modules/
+
+# === Build ===
+dist/
+.next/
+
+# === OS ===
+.DS_Store
+Thumbs.db
+*.log
+
+# === IDE ===
+.idea/
+.vscode/settings.json
+
+# === Local agent context ===
+.claude/
+
+# === Auto-generated state ===
+.brain/state/
+
+# === Generated data (rebuilt on demand) ===
+src/data/generated/

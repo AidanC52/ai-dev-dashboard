@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Dev Team — Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================
+       DESIGN SYSTEM
+       Emotional target: Total operational awareness — the calm confidence
+       of seeing every moving part at once. Mission control, not a toy.
+
+       Primary: #F0A030 (amber — warmth, activity, the factory hum)
+       Accent Green: #4ADE80 (success, validated, shipped)
+       Warning: #FBBF24 (in-progress, needs attention)
+       Danger: #EF4444 (failed, blocked, stale)
+       Info: #60A5FA (ready, queued, informational)
+
+       Background: #0C0E12 (deep industrial black)
+       Surface-1: #141820 (card backgrounds)
+       Surface-2: #1C2028 (elevated surfaces)
+       Surface-3: #242830 (borders, dividers)
+
+       Heading font: Inter — clean, authoritative
+       Data font: JetBrains Mono — code, numbers, statuses
+       Border radius: 8px cards, 4px badges
+       Base spacing: 8px grid
+       ============================================ */
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary: #F0A030;
+      --primary-dim: #B07820;
+      --primary-glow: rgba(240, 160, 48, 0.15);
+      --green: #4ADE80;
+      --green-dim: #166534;
+      --green-bg: rgba(74, 222, 128, 0.08);
+      --yellow: #FBBF24;
+      --yellow-dim: #92400E;
+      --yellow-bg: rgba(251, 191, 36, 0.08);
+      --red: #EF4444;
+      --red-dim: #991B1B;
+      --red-bg: rgba(239, 68, 68, 0.08);
+      --blue: #60A5FA;
+      --blue-dim: #1E40AF;
+      --blue-bg: rgba(96, 165, 250, 0.08);
+      --text: #E5E7EB;
+      --text-dim: #9CA3AF;
+      --text-muted: #6B7280;
+      --bg: #0C0E12;
+      --surface-1: #141820;
+      --surface-2: #1C2028;
+      --surface-3: #242830;
+      --border: #2A2E38;
+      --font-display: 'Inter', -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+      --radius: 8px;
+      --radius-sm: 4px;
+      --shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+
+    body {
+      font-family: var(--font-display);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* === HEADER === */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 32px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-1);
+    }
+    .header-left { display: flex; align-items: center; gap: 16px; }
+    .header h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: -0.02em;
+    }
+    .header .subtitle {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+    .header-right { display: flex; align-items: center; gap: 16px; }
+    .status-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      display: inline-block;
+      margin-right: 6px;
+    }
+    .status-dot.live { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .status-dot.stale { background: var(--yellow); }
+    .status-dot.error { background: var(--red); }
+    .last-updated {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-dim);
+    }
+
+    /* === GRID === */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      padding: 24px 32px;
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+    .grid .span-2 { grid-column: span 2; }
+    .grid .span-3 { grid-column: span 3; }
+
+    @media (max-width: 1200px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+      .grid .span-3 { grid-column: span 2; }
+    }
+    @media (max-width: 768px) {
+      .grid { grid-template-columns: 1fr; padding: 16px; }
+      .grid .span-2, .grid .span-3 { grid-column: span 1; }
+    }
+
+    /* === CARD === */
+    .card {
+      background: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: border-color 0.2s ease;
+    }
+    .card:hover { border-color: var(--primary-dim); }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-title {
+      font-size: 0.875rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-dim);
+    }
+    .card-badge {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+    }
+    .card-body { padding: 20px; }
+
+    /* === BADGES === */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: var(--radius-sm);
+      gap: 4px;
+    }
+    .badge-green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(74,222,128,0.2); }
+    .badge-yellow { background: var(--yellow-bg); color: var(--yellow); border: 1px solid rgba(251,191,36,0.2); }
+    .badge-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(239,68,68,0.2); }
+    .badge-blue { background: var(--blue-bg); color: var(--blue); border: 1px solid rgba(96,165,250,0.2); }
+    .badge-dim { background: var(--surface-2); color: var(--text-muted); border: 1px solid var(--border); }
+
+    /* === TABLES === */
+    .data-table { width: 100%; border-collapse: collapse; }
+    .data-table th {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      text-align: left;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .data-table td {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(42,46,56,0.5);
+      color: var(--text);
+    }
+    .data-table tr:hover td { background: var(--surface-2); }
+    .data-table tr:last-child td { border-bottom: none; }
+
+    /* === AGENT ACTIVITY === */
+    .agent-row {
+      display: flex;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(42,46,56,0.5);
+      gap: 12px;
+    }
+    .agent-row:last-child { border-bottom: none; }
+    .agent-avatar {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; font-weight: 700;
+      flex-shrink: 0;
+    }
+    .agent-info { flex: 1; min-width: 0; }
+    .agent-name { font-weight: 600; font-size: 0.875rem; }
+    .agent-task {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .agent-time {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    /* === PR PIPELINE === */
+    .pipeline-stage {
+      margin-bottom: 16px;
+    }
+    .pipeline-stage:last-child { margin-bottom: 0; }
+    .stage-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .stage-label {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .stage-count {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      color: var(--text-muted);
+    }
+    .pr-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: var(--surface-2);
+      border-radius: var(--radius-sm);
+      margin-bottom: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      transition: background 0.2s;
+      cursor: default;
+    }
+    .pr-item:hover { background: var(--surface-3); }
+    .pr-title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pr-number { color: var(--text-muted); margin-right: 8px; flex-shrink: 0; }
+    .pr-branch { color: var(--primary-dim); font-size: 0.6875rem; flex-shrink: 0; margin-left: 8px; }
+
+    /* === METRICS ROW === */
+    .metrics {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .metric {
+      flex: 1;
+      min-width: 120px;
+      text-align: center;
+    }
+    .metric-value {
+      font-family: var(--font-mono);
+      font-size: 1.75rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .metric-label {
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* === HEALTH BAR === */
+    .health-bar {
+      height: 6px;
+      border-radius: 3px;
+      background: var(--surface-3);
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .health-bar-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.6s ease;
+    }
+
+    /* === SECURITY PANEL === */
+    .security-check {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(42,46,56,0.5);
+    }
+    .security-check:last-child { border-bottom: none; }
+    .security-label { font-size: 0.875rem; }
+    .security-status { font-family: var(--font-mono); font-size: 0.75rem; }
+
+    /* === VALIDATION QUEUE === */
+    .val-item {
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(42,46,56,0.5);
+    }
+    .val-item:last-child { border-bottom: none; }
+    .val-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .val-title { font-weight: 600; font-size: 0.875rem; }
+    .val-checks {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .val-check {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      color: var(--text-dim);
+      cursor: pointer;
+      user-select: none;
+    }
+    .val-check input { accent-color: var(--primary); cursor: pointer; }
+    .val-verdict {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .verdict-btn {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-dim);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .verdict-btn:hover { border-color: var(--text-dim); }
+    .verdict-btn.active-pass { background: var(--green-bg); color: var(--green); border-color: var(--green); }
+    .verdict-btn.active-fail { background: var(--red-bg); color: var(--red); border-color: var(--red); }
+
+    /* === PROJECT REGISTRY === */
+    .project-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px;
+      background: var(--surface-2);
+      border-radius: var(--radius-sm);
+      margin-bottom: 8px;
+      transition: background 0.2s;
+    }
+    .project-card:last-child { margin-bottom: 0; }
+    .project-card:hover { background: var(--surface-3); }
+    .project-name {
+      font-weight: 600;
+      font-size: 0.875rem;
+    }
+    .project-meta {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+    .project-stats {
+      display: flex;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    /* === EMPTY STATE === */
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--text-muted);
+    }
+    .empty-state-icon {
+      font-size: 2rem;
+      margin-bottom: 8px;
+      opacity: 0.5;
+    }
+    .empty-state-text {
+      font-size: 0.875rem;
+    }
+
+    /* === SPINNER === */
+    @keyframes pulse {
+      0%, 100% { opacity: 0.4; }
+      50% { opacity: 1; }
+    }
+    .loading { animation: pulse 1.5s ease-in-out infinite; }
+
+    /* === KEYBOARD SHORTCUTS / HELP === */
+    .shortcuts-help {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      width: 280px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      max-height: 400px;
+      overflow-y: auto;
+      display: none;
+      font-size: 0.75rem;
+      z-index: 1000;
+      font-family: var(--font-mono);
+      box-shadow: 0 8px 16px rgba(0,0,0,0.5);
+    }
+    .shortcuts-help.open { display: block; }
+    .shortcuts-help-title {
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .shortcut-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+      color: var(--text-dim);
+    }
+    .shortcut-key {
+      background: var(--surface-3);
+      padding: 2px 6px;
+      border-radius: 2px;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    /* === HEADER CONTROLS === */
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .control-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      cursor: pointer;
+      font-size: 0.75rem;
+      transition: all 0.2s;
+      font-weight: 600;
+    }
+    .control-btn:hover {
+      background: var(--surface-3);
+      color: var(--primary);
+      border-color: var(--primary-dim);
+    }
+    .theme-toggle {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.6875rem;
+      font-family: var(--font-mono);
+    }
+
+    /* === LIGHT THEME === */
+    :root.light-mode {
+      --primary: #C7671C;
+      --primary-dim: #A05215;
+      --primary-glow: rgba(199, 103, 28, 0.15);
+      --green: #15803D;
+      --green-dim: #166534;
+      --green-bg: rgba(21, 128, 61, 0.08);
+      --yellow: #D97706;
+      --yellow-dim: #92400E;
+      --yellow-bg: rgba(217, 119, 6, 0.08);
+      --red: #DC2626;
+      --red-dim: #991B1B;
+      --red-bg: rgba(220, 38, 38, 0.08);
+      --blue: #2563EB;
+      --blue-dim: #1E40AF;
+      --blue-bg: rgba(37, 99, 235, 0.08);
+      --text: #1F2937;
+      --text-dim: #6B7280;
+      --text-muted: #9CA3AF;
+      --bg: #F9FAFB;
+      --surface-1: #FFFFFF;
+      --surface-2: #F3F4F6;
+      --surface-3: #E5E7EB;
+      --border: #D1D5DB;
+      --shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- KEYBOARD SHORTCUTS HELP PANEL -->
+  <div class="shortcuts-help" id="shortcutsHelp">
+    <div class="shortcuts-help-title">Keyboard Shortcuts</div>
+    <div class="shortcut-item"><span>Refresh</span><span class="shortcut-key">r</span></div>
+    <div class="shortcut-item"><span>Agent Activity</span><span class="shortcut-key">1</span></div>
+    <div class="shortcut-item"><span>PR Pipeline</span><span class="shortcut-key">2</span></div>
+    <div class="shortcut-item"><span>Branch Health</span><span class="shortcut-key">3</span></div>
+    <div class="shortcut-item"><span>Test & Build</span><span class="shortcut-key">4</span></div>
+    <div class="shortcut-item"><span>Security</span><span class="shortcut-key">5</span></div>
+    <div class="shortcut-item"><span>Validation Queue</span><span class="shortcut-key">6</span></div>
+    <div class="shortcut-item"><span>Project Registry</span><span class="shortcut-key">7</span></div>
+    <div class="shortcut-item"><span>Toggle Help</span><span class="shortcut-key">?</span></div>
+  </div>
+
+  <!-- HEADER -->
+  <header class="header" role="banner" aria-label="AI Dev Team Command Center header">
+    <div class="header-left">
+      <h1>AI Dev Team</h1>
+      <span class="subtitle">Command Center</span>
+    </div>
+    <div class="header-right">
+      <span class="status-dot live" id="statusDot" title="Live status indicator: green=connected, yellow=stale, red=error" role="status" aria-label="Dashboard status"></span>
+      <span class="last-updated" id="lastUpdated" title="Time of last successful data refresh" role="status" aria-live="polite">Loading...</span>
+      <div class="header-controls">
+        <button class="control-btn" id="themeToggleBtn" title="Toggle light/dark theme" aria-label="Theme toggle">
+          <span id="themeToggleIcon">🌙</span>
+        </button>
+        <button class="control-btn" id="exportBtn" title="Export dashboard data as JSON" aria-label="Export data">
+          ↓ JSON
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- DASHBOARD GRID -->
+  <main class="grid" role="main" aria-label="Dashboard panels and metrics">
+
+    <!-- PANEL 1: Agent Activity Feed -->
+    <div class="card" role="region" aria-label="Agent Activity panel">
+      <div class="card-header">
+        <span class="card-title">Agent Activity</span>
+        <span class="card-badge badge-green" id="activeAgentCount" title="Number of active agents" role="status" aria-label="Active agent count">0 active</span>
+      </div>
+      <div class="card-body" id="agentActivity" aria-live="polite" aria-label="Live agent activity feed">
+        <div class="empty-state">
+          <div class="empty-state-icon">&#9881;</div>
+          <div class="empty-state-text">No agents active</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL 2: PR Pipeline (wider) -->
+    <div class="card span-2" role="region" aria-label="PR Pipeline panel">
+      <div class="card-header">
+        <span class="card-title">PR Pipeline</span>
+        <span class="card-badge badge-blue" id="totalPRCount" title="Total pull requests across all pipeline stages" role="status" aria-label="Total PR count">0 PRs</span>
+      </div>
+      <div class="card-body" id="prPipeline" aria-live="polite" aria-label="Pull request pipeline stages">
+        <div class="empty-state">
+          <div class="empty-state-icon">&#10547;</div>
+          <div class="empty-state-text">No pull requests</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL 3: Branch Health -->
+    <div class="card" role="region" aria-label="Branch Health panel">
+      <div class="card-header">
+        <span class="card-title">Branch Health</span>
+      </div>
+      <div class="card-body" id="branchHealth" aria-label="Branch health metrics and stale branches">
+        <div class="metrics" id="branchMetrics">
+          <div class="metric">
+            <div class="metric-value" style="color: var(--green)" id="activeBranches">—</div>
+            <div class="metric-label">Active</div>
+          </div>
+          <div class="metric">
+            <div class="metric-value" style="color: var(--yellow)" id="staleBranches">—</div>
+            <div class="metric-label">Stale</div>
+          </div>
+          <div class="metric">
+            <div class="metric-value" style="color: var(--red)" id="unprotectedBranches">—</div>
+            <div class="metric-label">Unprotected</div>
+          </div>
+        </div>
+        <div id="branchList" style="margin-top: 16px;"></div>
+      </div>
+    </div>
+
+    <!-- PANEL 4: Test & Build Status -->
+    <div class="card" role="region" aria-label="Test and Build Status panel">
+      <div class="card-header">
+        <span class="card-title">Test & Build</span>
+      </div>
+      <div class="card-body" id="testBuild" aria-label="CI/CD test and build status">
+        <div class="metrics">
+          <div class="metric">
+            <div class="metric-value" id="ciStatus" style="color: var(--green)">—</div>
+            <div class="metric-label">CI Status</div>
+          </div>
+          <div class="metric">
+            <div class="metric-value" id="testCount" style="color: var(--text)">—</div>
+            <div class="metric-label">Tests</div>
+          </div>
+        </div>
+        <div id="ciDetails" style="margin-top: 16px;"></div>
+      </div>
+    </div>
+
+    <!-- PANEL 5: Security Alerts -->
+    <div class="card" role="region" aria-label="Security Status panel">
+      <div class="card-header">
+        <span class="card-title">Security</span>
+        <span class="card-badge" id="securityBadge" title="Security checks: passed/total" role="status" aria-label="Overall security status">—</span>
+      </div>
+      <div class="card-body" id="securityPanel" aria-label="Security checks status">
+        <div class="security-check">
+          <span class="security-label" title="Detects committed secrets and API keys">Secret Scanning</span>
+          <span class="security-status badge-dim badge" id="secretScanStatus" title="Secret scanning check status" role="status">unknown</span>
+        </div>
+        <div class="security-check">
+          <span class="security-label" title="Scans dependencies for known vulnerabilities">Dependency Audit</span>
+          <span class="security-status badge-dim badge" id="depAuditStatus" title="Dependency vulnerability audit status" role="status">unknown</span>
+        </div>
+        <div class="security-check">
+          <span class="security-label" title="Enforces review and status checks before merge">Branch Protection</span>
+          <span class="security-status badge-dim badge" id="branchProtStatus" title="Branch protection rules status" role="status">unknown</span>
+        </div>
+        <div class="security-check">
+          <span class="security-label" title="Enforces code quality before commit">Pre-commit Hooks</span>
+          <span class="security-status badge-dim badge" id="hookStatus" title="Pre-commit hook validation status" role="status">unknown</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL 6: Validation Queue -->
+    <div class="card span-2" role="region" aria-label="In-Game Validation Queue panel">
+      <div class="card-header">
+        <span class="card-title">Validation Queue</span>
+        <span class="card-badge badge-yellow" id="valQueueCount" title="Count of validation items awaiting in-game testing" role="status" aria-label="Pending validation count">0 pending</span>
+      </div>
+      <div class="card-body" id="validationQueue" aria-live="polite" aria-label="Blueprint validation items">
+        <div class="empty-state">
+          <div class="empty-state-icon">&#9745;</div>
+          <div class="empty-state-text">Nothing pending validation</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL 7: Project Registry (full width) -->
+    <div class="card span-3" role="region" aria-label="Project Registry panel">
+      <div class="card-header">
+        <span class="card-title">Project Registry</span>
+        <span class="card-badge badge-dim" id="projectCount" title="Total registered projects" role="status" aria-label="Project count">0 projects</span>
+      </div>
+      <div class="card-body" id="projectRegistry" aria-label="Registered projects and their status">
+        <div class="empty-state">
+          <div class="empty-state-icon">&#128194;</div>
+          <div class="empty-state-text">No projects registered. Add projects to projects.json to get started.</div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    // ============================================
+    // CLIENT PERSISTENCE & PREFERENCES
+    // ============================================
+    // Store user preferences in localStorage for dashboard state persistence:
+    // - collapsed panel states
+    // - last known data refresh timestamp
+    // - user's visual theme preferences
+    const DashboardPreferences = {
+      save: (key, value) => localStorage.setItem(`dashboard_${key}`, JSON.stringify(value)),
+      load: (key, defaultValue) => {
+        const stored = localStorage.getItem(`dashboard_${key}`);
+        return stored ? JSON.parse(stored) : defaultValue;
+      },
+      clear: () => localStorage.clear()
+    };
+
+    // ============================================
+    // DATA LAYER
+    // ============================================
+
+    let dashboardData = null;
+    let validationState = {};
+    const REFRESH_INTERVAL = 30000; // 30 seconds
+
+    async function fetchData() {
+      try {
+        const res = await fetch('/api/data');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        dashboardData = await res.json();
+        renderAll();
+        updateStatus('live', `Updated ${new Date().toLocaleTimeString()}`);
+      } catch (err) {
+        console.error('Fetch failed:', err);
+        updateStatus('error', `Failed to load data`);
+      }
+    }
+
+    async function saveValidation() {
+      try {
+        await fetch('/api/validate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(validationState)
+        });
+      } catch (err) {
+        console.error('Validation save failed:', err);
+      }
+    }
+
+    // ============================================
+    // RENDERERS
+    // ============================================
+
+    function updateStatus(state, text) {
+      const dot = document.getElementById('statusDot');
+      const label = document.getElementById('lastUpdated');
+      dot.className = `status-dot ${state}`;
+      label.textContent = text;
+    }
+
+    function renderAll() {
+      if (!dashboardData) return;
+      renderAgentActivity(dashboardData.agents || []);
+      renderPRPipeline(dashboardData.prs || []);
+      renderBranchHealth(dashboardData.branches || {});
+      renderTestBuild(dashboardData.ci || {});
+      renderSecurity(dashboardData.security || {});
+      renderValidationQueue(dashboardData.validation || []);
+      renderProjectRegistry(dashboardData.projects || []);
+    }
+
+    function renderAgentActivity(agents) {
+      const container = document.getElementById('agentActivity');
+      const badge = document.getElementById('activeAgentCount');
+      const active = agents.filter(a => a.status === 'active');
+      badge.textContent = `${active.length} active`;
+      badge.className = `card-badge ${active.length > 0 ? 'badge-green' : 'badge-dim'}`;
+
+      if (agents.length === 0) {
+        container.innerHTML = `<div class="empty-state"><div class="empty-state-icon">&#9881;</div><div class="empty-state-text">No agents active</div></div>`;
+        return;
+      }
+
+      const colors = {
+        orchestrator: '#F0A030',
+        'backend-dev': '#60A5FA',
+        'frontend-dev': '#A78BFA',
+        devops: '#34D399',
+        reviewer: '#F472B6',
+        'docs-agent': '#9CA3AF',
+        'security-auditor': '#EF4444'
+      };
+
+      container.innerHTML = agents.map(a => {
+        const color = colors[a.role] || '#6B7280';
+        const initials = a.role.split('-').map(w => w[0].toUpperCase()).join('');
+        const statusColor = a.status === 'active' ? 'var(--green)' :
+                           a.status === 'idle' ? 'var(--yellow)' : 'var(--red)';
+        return `
+          <div class="agent-row">
+            <div class="agent-avatar" style="background: ${color}20; color: ${color}; border: 2px solid ${color}40">${initials}</div>
+            <div class="agent-info">
+              <div class="agent-name">${a.role} <span style="color: ${statusColor}; font-size: 0.75rem;">&bull;</span></div>
+              <div class="agent-task">${a.task || 'Idle'}</div>
+            </div>
+            <div class="agent-time">${a.lastActive || '—'}</div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderPRPipeline(prs) {
+      const container = document.getElementById('prPipeline');
+      const badge = document.getElementById('totalPRCount');
+      badge.textContent = `${prs.length} PRs`;
+
+      if (prs.length === 0) {
+        container.innerHTML = `<div class="empty-state"><div class="empty-state-icon">&#10547;</div><div class="empty-state-text">No pull requests</div></div>`;
+        return;
+      }
+
+      const stages = {
+        shipped: { label: 'Shipped', color: 'var(--green)', items: [] },
+        staging: { label: 'Staging', color: 'var(--blue)', items: [] },
+        review: { label: 'In Review', color: 'var(--yellow)', items: [] },
+        dev: { label: 'In Dev', color: 'var(--text-dim)', items: [] }
+      };
+
+      prs.forEach(pr => {
+        const stage = stages[pr.stage] || stages.dev;
+        stage.items.push(pr);
+      });
+
+      container.innerHTML = Object.entries(stages)
+        .filter(([, s]) => s.items.length > 0)
+        .map(([, s]) => `
+          <div class="pipeline-stage">
+            <div class="stage-header">
+              <span class="stage-label" style="color: ${s.color}">${s.label}</span>
+              <span class="stage-count">(${s.items.length})</span>
+            </div>
+            ${s.items.map(pr => `
+              <div class="pr-item">
+                <span class="pr-number">#${pr.number}</span>
+                <span class="pr-title">${pr.title}</span>
+                <span class="pr-branch">${pr.branch || ''}</span>
+              </div>
+            `).join('')}
+          </div>
+        `).join('');
+    }
+
+    function renderBranchHealth(data) {
+      document.getElementById('activeBranches').textContent = data.active ?? '—';
+      document.getElementById('staleBranches').textContent = data.stale ?? '—';
+      document.getElementById('unprotectedBranches').textContent = data.unprotected ?? '—';
+
+      const list = document.getElementById('branchList');
+      if (data.staleBranchNames && data.staleBranchNames.length > 0) {
+        list.innerHTML = `
+          <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 6px;">Stale branches:</div>
+          ${data.staleBranchNames.map(b => `
+            <div style="font-family: var(--font-mono); font-size: 0.6875rem; color: var(--yellow); padding: 2px 0;">${b}</div>
+          `).join('')}`;
+      } else {
+        list.innerHTML = '';
+      }
+    }
+
+    function renderTestBuild(ci) {
+      const status = document.getElementById('ciStatus');
+      const count = document.getElementById('testCount');
+      const details = document.getElementById('ciDetails');
+
+      status.textContent = ci.status || '—';
+      status.style.color = ci.status === 'pass' ? 'var(--green)' :
+                           ci.status === 'fail' ? 'var(--red)' :
+                           ci.status === 'running' ? 'var(--yellow)' : 'var(--text)';
+      count.textContent = ci.testCount ?? '—';
+
+      if (ci.runs && ci.runs.length > 0) {
+        details.innerHTML = ci.runs.map(r => `
+          <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid rgba(42,46,56,0.5); font-family: var(--font-mono); font-size: 0.75rem;">
+            <span>${r.name}</span>
+            <span class="badge ${r.status === 'pass' ? 'badge-green' : r.status === 'fail' ? 'badge-red' : 'badge-yellow'}">${r.status}</span>
+          </div>
+        `).join('');
+      } else {
+        details.innerHTML = '';
+      }
+    }
+
+    function renderSecurity(sec) {
+      const badge = document.getElementById('securityBadge');
+      const checks = ['secretScan', 'depAudit', 'branchProt', 'hooks'];
+      const ids = ['secretScanStatus', 'depAuditStatus', 'branchProtStatus', 'hookStatus'];
+
+      let passCount = 0;
+      checks.forEach((key, i) => {
+        const el = document.getElementById(ids[i]);
+        const val = sec[key] || 'unknown';
+        el.textContent = val;
+        el.className = `security-status badge ${val === 'pass' ? 'badge-green' : val === 'fail' ? 'badge-red' : val === 'warn' ? 'badge-yellow' : 'badge-dim'}`;
+        if (val === 'pass') passCount++;
+      });
+
+      badge.textContent = `${passCount}/${checks.length}`;
+      badge.className = `card-badge ${passCount === checks.length ? 'badge-green' : passCount >= 2 ? 'badge-yellow' : 'badge-red'}`;
+    }
+
+    function renderValidationQueue(items) {
+      const container = document.getElementById('validationQueue');
+      const badge = document.getElementById('valQueueCount');
+      const pending = items.filter(v => !v.resolved);
+      badge.textContent = `${pending.length} pending`;
+      badge.className = `card-badge ${pending.length > 0 ? 'badge-yellow' : 'badge-green'}`;
+
+      if (items.length === 0) {
+        container.innerHTML = `<div class="empty-state"><div class="empty-state-icon">&#9745;</div><div class="empty-state-text">Nothing pending validation</div></div>`;
+        return;
+      }
+
+      container.innerHTML = items.map((item, idx) => {
+        const state = validationState[item.id] || { checks: item.checks.map(() => false), verdict: null };
+        return `
+          <div class="val-item">
+            <div class="val-header">
+              <span class="val-title">${item.title}</span>
+              ${state.verdict ? `<span class="badge ${state.verdict === 'pass' ? 'badge-green' : 'badge-red'}">${state.verdict.toUpperCase()}</span>` : ''}
+            </div>
+            <div class="val-checks">
+              ${item.checks.map((c, ci) => `
+                <label class="val-check">
+                  <input type="checkbox" ${state.checks[ci] ? 'checked' : ''} onchange="toggleCheck('${item.id}', ${ci}, this.checked)">
+                  ${c}
+                </label>
+              `).join('')}
+            </div>
+            <div class="val-verdict">
+              <button class="verdict-btn ${state.verdict === 'pass' ? 'active-pass' : ''}" onclick="setVerdict('${item.id}', 'pass')">PASS</button>
+              <button class="verdict-btn ${state.verdict === 'fail' ? 'active-fail' : ''}" onclick="setVerdict('${item.id}', 'fail')">FAIL</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderProjectRegistry(projects) {
+      const container = document.getElementById('projectRegistry');
+      const badge = document.getElementById('projectCount');
+      badge.textContent = `${projects.length} projects`;
+
+      if (projects.length === 0) {
+        container.innerHTML = `<div class="empty-state"><div class="empty-state-icon">&#128194;</div><div class="empty-state-text">No projects registered. Add projects to projects.json to get started.</div></div>`;
+        return;
+      }
+
+      container.innerHTML = projects.map(p => `
+        <div class="project-card">
+          <div>
+            <div class="project-name">${p.name}</div>
+            <div class="project-meta">${p.path || p.repo || '—'} &middot; ${p.phase || 'unknown phase'}</div>
+          </div>
+          <div class="project-stats">
+            <span class="badge ${p.ciStatus === 'pass' ? 'badge-green' : p.ciStatus === 'fail' ? 'badge-red' : 'badge-dim'}">CI: ${p.ciStatus || '—'}</span>
+            <span class="badge badge-blue">${p.openPRs ?? 0} PRs</span>
+            <span class="badge badge-dim">${p.branches ?? 0} branches</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ============================================
+    // VALIDATION INTERACTIONS
+    // ============================================
+
+    function toggleCheck(id, index, checked) {
+      if (!validationState[id]) validationState[id] = { checks: [], verdict: null };
+      validationState[id].checks[index] = checked;
+      saveValidation();
+    }
+
+    function setVerdict(id, verdict) {
+      if (!validationState[id]) validationState[id] = { checks: [], verdict: null };
+      validationState[id].verdict = validationState[id].verdict === verdict ? null : verdict;
+      saveValidation();
+      renderValidationQueue(dashboardData?.validation || []);
+    }
+
+    // ============================================
+    // KEYBOARD SHORTCUTS & HOTKEYS
+    // ============================================
+
+    document.addEventListener('keydown', (e) => {
+      // Don't trigger shortcuts if user is typing in an input
+      if (e.target.matches('input, textarea')) return;
+
+      // 'r' key: Refresh dashboard
+      if (e.key === 'r' || e.key === 'R') {
+        fetchData();
+        return;
+      }
+
+      // '?' key: Toggle help panel
+      if (e.key === '?') {
+        e.preventDefault();
+        const help = document.getElementById('shortcutsHelp');
+        help.classList.toggle('open');
+        return;
+      }
+
+      // '1'-'7' keys: Jump to panels
+      const panelMap = {
+        '1': 0, // Agent Activity
+        '2': 1, // PR Pipeline
+        '3': 2, // Branch Health
+        '4': 3, // Test & Build
+        '5': 4, // Security
+        '6': 5, // Validation Queue
+        '7': 6  // Project Registry
+      };
+
+      if (panelMap[e.key] !== undefined) {
+        e.preventDefault();
+        const cards = document.querySelectorAll('.card');
+        const targetCard = cards[panelMap[e.key]];
+        if (targetCard) {
+          targetCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          targetCard.focus();
+        }
+      }
+    });
+
+    // ============================================
+    // THEME TOGGLE
+    // ============================================
+
+    function initTheme() {
+      const stored = DashboardPreferences.load('theme', 'dark');
+      const htmlEl = document.documentElement;
+      const icon = document.getElementById('themeToggleIcon');
+
+      if (stored === 'light') {
+        htmlEl.classList.add('light-mode');
+        icon.textContent = '☀️';
+      } else {
+        htmlEl.classList.remove('light-mode');
+        icon.textContent = '🌙';
+      }
+    }
+
+    function toggleTheme() {
+      const htmlEl = document.documentElement;
+      const icon = document.getElementById('themeToggleIcon');
+      const isLight = htmlEl.classList.contains('light-mode');
+
+      if (isLight) {
+        htmlEl.classList.remove('light-mode');
+        icon.textContent = '🌙';
+        DashboardPreferences.save('theme', 'dark');
+      } else {
+        htmlEl.classList.add('light-mode');
+        icon.textContent = '☀️';
+        DashboardPreferences.save('theme', 'light');
+      }
+    }
+
+    document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme);
+
+    // ============================================
+    // DATA EXPORT
+    // ============================================
+
+    function exportDashboardData() {
+      if (!dashboardData) {
+        alert('No data to export. Refresh the dashboard first.');
+        return;
+      }
+
+      const exportData = {
+        timestamp: new Date().toISOString(),
+        dashboardData: dashboardData,
+        validationState: validationState
+      };
+
+      const jsonString = JSON.stringify(exportData, null, 2);
+      const blob = new Blob([jsonString], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `dashboard-export-${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.json`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById('exportBtn').addEventListener('click', exportDashboardData);
+
+    // ============================================
+    // INIT
+    // ============================================
+
+    initTheme();
+    fetchData();
+    setInterval(fetchData, REFRESH_INTERVAL);
+  </script>
+</body>
+</html>
